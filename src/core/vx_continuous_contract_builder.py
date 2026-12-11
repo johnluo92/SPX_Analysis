@@ -83,7 +83,8 @@ class VXContinuousContractBuilder:
         return(True,f'{bdays}d stale')if bdays>0 else(False,None)
 
     def _fetch_missing_cboe_data(self,date):
-        # Every listed contract: CBOE lists ~9 monthlies and answers 403 past the last one, where the fetch stops.
+        # Every listed contract: CBOE lists ~9 monthlies and answers 403 past the last one. A 403/404 skips that file only: on
+        # 2026-12-10 the refresh updated Dec (Z6) alone and every later month stayed a day behind (it used to stop at the first 403).
         active=self.expiry_lookup[self.expiry_lookup['expiry_date']>date].head(12);missing=[]
         for _,row in active.iterrows():
             fp=self.vx_dir/row['filename']
@@ -96,8 +97,10 @@ class VXContinuousContractBuilder:
         for fn in missing:
             parts=fn.replace('.csv','').split('_');exp_date=parts[2];url=f"https://cdn.cboe.com/data/us/futures/market_statistics/historical_data/VX/VX_{exp_date}.csv";fp=self.vx_dir/fn
             try:
-                r=requests.get(url,timeout=15)
-                if r.status_code in(403,404):break
+                r=requests.get(url,headers={'User-Agent':'Mozilla/5.0'},timeout=15)
+                if r.status_code in(403,404):
+                    if fp.exists():print(f"   ⚠ CBOE answered {r.status_code} for listed {fn}: kept the file on disk")
+                    continue
                 r.raise_for_status()
                 if len(r.text)>100:fp.write_text(r.text);time.sleep(0.3)
             except requests.RequestException as e:
