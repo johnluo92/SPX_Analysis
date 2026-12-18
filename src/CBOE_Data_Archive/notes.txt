@@ -200,3 +200,4 @@ Actual unique dates in CSV: 2569
 ⚠️ Missing 2 trading day(s):
 2016-08-19
 2018-02-16
+PCC_INDX_EQ_TOTAL_CBOE.csv, PCCE_EQUITIES_CBOE.csv, PCCI_INDX_CBOE.csv (2026-12-19): NOT Cboe printed put-call ratios (vs Cboe on 2,729 shared days: total corr 0.707, equity 0.566). Use Schwab_API equity_screener/signal_validation/cboe_putcall_daily.csv (bt_pcr_cboe_fetch.py). Registry: BT-PCR-SQUEEZE correction.
